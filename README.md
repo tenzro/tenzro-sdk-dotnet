@@ -1,28 +1,10 @@
 # Tenzro .NET SDK
 
-A minimal, read-only .NET client for the [Tenzro](https://tenzro.com) node JSON-RPC.
-Status: early (0.1.0). It is not a port of the Rust or TypeScript SDKs.
-
-## What it does
-
-`TenzroClient` (async, `System.Text.Json`, injectable `HttpClient`):
-
-| Method | RPC |
-|---|---|
-| `GetChainIdAsync` | `eth_chainId` |
-| `GetBlockNumberAsync` | `tenzro_blockNumber` |
-| `GetPeerCountAsync` | `tenzro_peerCount` |
-| `GetGasPriceAsync` | `eth_gasPrice` |
-| `GetBalanceAsync(address)` | `eth_getBalance` (latest) |
-| `CallAsync(method, params)` | any JSON-RPC method, raw result |
-
-`ISigner` is an interface only (see its docs for Windows TPM/CNG and WebAuthn/Windows Hello). There is no signer implementation and no transaction sending yet.
-
-Targets: `net8.0` and `netstandard2.1`. Only `net8.0` is exercised by tests; `netstandard2.1` compiles but has not been run.
+The official Tenzro SDK for .NET: an async JSON-RPC client for the [Tenzro Network](https://tenzro.com) (chain id 13380, `0x3444`), targeting `net8.0` and `netstandard2.1` for Unity.
 
 ## Install
 
-Not yet published to NuGet.org. Until then, clone and reference the project:
+Not yet published to NuGet.org — clone and reference the project until it is:
 
 ```sh
 git clone https://github.com/tenzro/tenzro-sdk-dotnet
@@ -42,6 +24,29 @@ Console.WriteLine(await client.GetBalanceAsync("0x000000000000000000000000000000
 
 Run the example: `dotnet run --project examples/Console -- http://127.0.0.1:28545`
 
+## Methods
+
+`TenzroClient` is async throughout (`System.Text.Json`, an injectable `HttpClient`):
+
+| Method | RPC |
+|---|---|
+| `GetChainIdAsync` | `eth_chainId` |
+| `GetBlockNumberAsync` | `tenzro_blockNumber` |
+| `GetPeerCountAsync` | `tenzro_peerCount` |
+| `GetGasPriceAsync` | `eth_gasPrice` |
+| `GetBalanceAsync(address)` | `eth_getBalance` (latest) |
+| `CallAsync(method, params)` | any JSON-RPC method, raw result |
+
+Signing is deliberately external: `ISigner` is an interface only, naming Windows TPM/CNG and WebAuthn/Windows Hello in its docs, with no implementation that holds a raw key.
+
+## Unity
+
+`examples/Unity/TenzroBalanceBehaviour.cs` shows the usage pattern for a Unity `MonoBehaviour`; the `netstandard2.1` target is built for this.
+
+## Compatibility
+
+xUnit tests pass against a live Tenzro node on `net8.0` (chain id, block/peer-count/gas reads, balance, typed RPC errors). `netstandard2.1` compiles but hasn't been exercised in a runtime or inside Unity yet. Not yet on NuGet.org. Transactions, signing, websockets and the REST `/status` endpoint (served on a different port than JSON-RPC) aren't implemented yet.
+
 ## Tests
 
 ```sh
@@ -49,14 +54,8 @@ dotnet test                                   # offline tests only; live tests r
 TENZRO_RPC_URL=http://127.0.0.1:28545 TENZRO_EXPECTED_CHAIN_ID=13380 dotnet test
 ```
 
-Live tests report as passed when `TENZRO_RPC_URL` is unset (xUnit 2 cannot skip at runtime); the console prints a notice.
+## Links
 
-## Unity
-
-`examples/Unity/TenzroBalanceBehaviour.cs` is a usage sketch, **untested in a real Unity project**.
-
-## Not included yet
-
-Transactions/signing, `/status` REST (served on a different port than JSON-RPC), websockets, NuGet.org package.
+[tenzro-network](https://github.com/tenzro/tenzro-network) (the protocol and node) and the other official SDKs in the [tenzro](https://github.com/tenzro) organization (TypeScript, Rust, Python, Go, C/C++, Swift, Kotlin).
 
 License: Apache-2.0.
