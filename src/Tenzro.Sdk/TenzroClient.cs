@@ -19,6 +19,7 @@ namespace Tenzro.Sdk
         private readonly Uri _endpoint;
         private long _nextId;
 
+        /// <summary>A client for the node at <paramref name="endpoint"/>, sending its requests through <paramref name="httpClient"/>.</summary>
         public TenzroClient(HttpClient httpClient, Uri endpoint)
         {
             _http = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
