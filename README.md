@@ -1,14 +1,32 @@
 # Tenzro .NET SDK
 
-The official Tenzro SDK for .NET: an async JSON-RPC client for the [Tenzro Network](https://tenzro.com) (chain id 13380, `0x3444`), targeting `net8.0` and `netstandard2.1` for Unity.
+A .NET client for the [Tenzro](https://tenzro.com) node JSON-RPC, with ML-DSA-65 account signing (`AccountSigning`, `MlDsaSigner`).
+Version 0.2.4, for Tenzro 0.2.4 (chain id 13380, `0x3444`; production RPC `https://rpc.tenzro.com`). It is not a port of the Rust or TypeScript SDKs.
+
+## What it does
+
+`TenzroClient` (async, `System.Text.Json`, injectable `HttpClient`):
+
+| Method | RPC |
+|---|---|
+| `GetChainIdAsync` | `eth_chainId` |
+| `GetBlockNumberAsync` | `tenzro_blockNumber` |
+| `GetPeerCountAsync` | `tenzro_peerCount` |
+| `GetGasPriceAsync` | `eth_gasPrice` |
+| `GetBalanceAsync(address)` | `eth_getBalance` (latest) |
+| `CallAsync(method, params)` | any JSON-RPC method, raw result |
+
+Signing: `AccountSigning` builds the ML-DSA-65 message representative and account address Tenzro keys use and verifies a signature; `MlDsaSigner` (an `ISigner`, `net10.0` only, needs a platform with ML-DSA) signs with a key made from a 32-byte seed. A passkey or a TPM only unlocks or unseals that seed; neither signs for the account. Nothing sends transactions yet.
+
+Targets: `net10.0` and `netstandard2.1`. Only `net10.0` is exercised by tests; `netstandard2.1` compiles but has not been run.
 
 ## Install
 
-Not yet published to NuGet.org — clone and reference the project until it is:
+Not yet published to NuGet.org. Until then, clone and reference the project:
 
 ```sh
-git clone https://github.com/tenzro/tenzro-sdk-dotnet
-dotnet add <your.csproj> reference tenzro-sdk-dotnet/src/Tenzro.Sdk/Tenzro.Sdk.csproj
+git clone https://github.com/tenzro/tenzro-network
+dotnet add <your.csproj> reference tenzro-network/sdk/tenzro-dotnet-sdk/src/Tenzro.Sdk/Tenzro.Sdk.csproj
 ```
 
 ## Quickstart
@@ -24,29 +42,6 @@ Console.WriteLine(await client.GetBalanceAsync("0x000000000000000000000000000000
 
 Run the example: `dotnet run --project examples/Console -- http://127.0.0.1:28545`
 
-## Methods
-
-`TenzroClient` is async throughout (`System.Text.Json`, an injectable `HttpClient`):
-
-| Method | RPC |
-|---|---|
-| `GetChainIdAsync` | `eth_chainId` |
-| `GetBlockNumberAsync` | `tenzro_blockNumber` |
-| `GetPeerCountAsync` | `tenzro_peerCount` |
-| `GetGasPriceAsync` | `eth_gasPrice` |
-| `GetBalanceAsync(address)` | `eth_getBalance` (latest) |
-| `CallAsync(method, params)` | any JSON-RPC method, raw result |
-
-Signing is deliberately external: `ISigner` is an interface only, naming Windows TPM/CNG and WebAuthn/Windows Hello in its docs, with no implementation that holds a raw key.
-
-## Unity
-
-`examples/Unity/TenzroBalanceBehaviour.cs` shows the usage pattern for a Unity `MonoBehaviour`; the `netstandard2.1` target is built for this.
-
-## Compatibility
-
-xUnit tests pass against a live Tenzro node on `net8.0` (chain id, block/peer-count/gas reads, balance, typed RPC errors). `netstandard2.1` compiles but hasn't been exercised in a runtime or inside Unity yet. Not yet on NuGet.org. Transactions, signing, websockets and the REST `/status` endpoint (served on a different port than JSON-RPC) aren't implemented yet.
-
 ## Tests
 
 ```sh
@@ -54,8 +49,14 @@ dotnet test                                   # offline tests only; live tests r
 TENZRO_RPC_URL=http://127.0.0.1:28545 TENZRO_EXPECTED_CHAIN_ID=13380 dotnet test
 ```
 
-## Links
+Live tests report as passed when `TENZRO_RPC_URL` is unset (xUnit 2 cannot skip at runtime); the console prints a notice.
 
-[tenzro-network](https://github.com/tenzro/tenzro-network) (the protocol and node) and the other official SDKs in the [tenzro](https://github.com/tenzro) organization (TypeScript, Rust, Python, Go, C/C++, Swift, Kotlin).
+## Unity
+
+`examples/Unity/TenzroBalanceBehaviour.cs` is a usage sketch, **untested in a real Unity project**.
+
+## Not included yet
+
+Transaction building, the SLH-DSA leg of root objects, `/status` REST (served on a different port than JSON-RPC), websockets, NuGet.org package.
 
 License: Apache-2.0.
